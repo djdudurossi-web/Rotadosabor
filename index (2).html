@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rota do Sabor — Cardápio Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#0E0D0C',
+              surface: '#141210',
+              card: '#1C1917',
+              border: '#332D28',
+              orange: '#F27D16',
+              amber: '#F59E0B',
+              cream: '#F4EFE6',
+              muted: '#A8A095'
+            }
+          },
+          fontFamily: {
+            slab: ['"Alfa Slab One"', 'serif'],
+            marker: ['"Permanent Marker"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0E0D0C;
+      color: #F4EFE6;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .road-divider {
+      height: 3px;
+      background-image: repeating-linear-gradient(to right, #F27D16 0, #F27D16 14px, transparent 14px, transparent 24px);
+      opacity: 0.45;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-brand-bg text-brand-cream">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-brand-surface/95 backdrop-blur border-b border-brand-border">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 sm:h-[72px] flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <div id="header-logo-container" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center"></div>
+        <div class="min-w-0 leading-none">
+          <div class="flex items-baseline gap-1 truncate">
+            <span class="font-slab text-base sm:text-lg tracking-wide text-brand-cream">ROTA DO</span>
+            <span class="font-marker text-base sm:text-lg text-brand-orange">Sabor</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span id="header-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Aberto
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-account" onclick="openAccountModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-brand-card border border-brand-border hover:border-brand-orange/60 text-xs font-semibold text-brand-cream transition">
+          <svg class="w-4 h-4 text-brand-orange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span id="account-btn-label" class="hidden sm:inline">Minha Conta</span>
+        </button>
+
+        <button onclick="openManagerModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-brand-card border border-brand-border hover:border-brand-orange/60 text-xs font-semibold text-brand-muted hover:text-brand-cream transition" title="Área do Gestor">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span class="hidden md:inline">Gestor</span>
+        </button>
+
+        <button onclick="openCartModal()" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-orange hover:bg-orange-500 text-black font-bold text-xs sm:text-sm transition shadow-lg shadow-orange-950/40">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span class="hidden sm:inline">Sacola</span>
+          <span id="cart-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-black/80 text-brand-cream text-[10px] font-extrabold leading-none">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STORE STATUS BANNER -->
+  <div id="status-banner" class="hidden bg-red-950/70 border-b border-red-800/60 text-red-200 text-xs sm:text-sm px-4 py-2.5 text-center" style="display:none;"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-6">
+
+    <!-- PROMOTIONS CAROUSEL -->
+    <section id="promo-section" class="relative">
+      <div id="promo-carousel" class="relative overflow-hidden rounded-2xl border border-brand-border bg-brand-card shadow-xl">
+        <div id="promo-track" class="flex transition-transform duration-500 ease-out"></div>
+        <button onclick="prevPromo()" aria-label="Anterior" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 text-brand-cream flex items-center justify-center border border-white/10">‹</button>
+        <button onclick="nextPromo()" aria-label="Próximo" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/85 text-brand-cream flex items-center justify-center border border-white/10">›</button>
+        <div id="promo-dots" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5"></div>
+      </div>
+    </section>
+
+    <div class="road-divider"></div>
+
+    <!-- SEARCH & CATEGORIES -->
+    <section class="space-y-3">
+      <div class="relative">
+        <svg class="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="search-input" type="text" placeholder="Buscar lanche, prato regional, bebida..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream placeholder-brand-muted focus:outline-none focus:border-brand-orange" />
+      </div>
+      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- MENU GRID -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-slab text-lg sm:text-xl text-brand-cream tracking-wide">Cardápio</h2>
+        <span id="items-count" class="text-xs text-brand-muted"></span>
+      </div>
+      <div id="menu-grid" class="flex flex-col gap-3"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-8 border-t border-brand-border bg-brand-surface">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <div id="footer-logo-container" class="w-12 h-12 shrink-0 flex items-center justify-center"></div>
+        <div>
+          <p class="font-slab text-sm text-brand-cream">ROTA DO <span class="font-marker text-brand-orange font-normal">Sabor</span></p>
+          <p class="text-xs text-brand-muted">Rua da Bacia, Nº 55 - Afogados, Recife - PE</p>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <a id="footer-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-400 hover:text-emerald-300">
+          <span>WhatsApp: +55 81 99831-0704</span>
+        </a>
+        <p class="text-[11px] text-brand-muted">Use os cupons <strong class="text-brand-orange">ROTA10</strong> ou <strong class="text-brand-orange">FRETE5</strong> na sacola!</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CART MODAL -->
+  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" style="display:none;">
+    <div class="w-full sm:max-w-lg max-h-[92vh] bg-brand-surface border border-brand-border rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
+        <h3 class="font-slab text-base text-brand-cream">Sua Sacola</h3>
+        <button onclick="closeCartModal()" class="w-8 h-8 rounded-lg bg-brand-card text-brand-muted hover:text-brand-cream">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div id="cart-closed-alert" class="hidden p-3 rounded-xl bg-red-950/70 border border-red-700/60 text-red-200 text-xs" style="display:none;"></div>
+        <div id="cart-coverage-alert" class="hidden p-3 rounded-xl bg-red-950/70 border border-red-700/60 text-red-200 text-xs" style="display:none;"></div>
+        <div id="cart-items-list" class="space-y-2.5"></div>
+        <button type="button" onclick="closeCartModal()" class="w-full py-2.5 rounded-xl border border-dashed border-brand-orange/60 bg-brand-orange/10 hover:bg-brand-orange/20 text-brand-orange text-xs font-bold transition">+ Adicionar mais itens</button>
+
+        <!-- Delivery Type & Radius Calculation -->
+        <div class="pt-3 border-t border-brand-border space-y-2">
+          <label class="text-xs font-semibold text-brand-muted">Tipo de recebimento</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-type-delivery" onclick="setDeliveryType('delivery')" class="py-2 px-3 rounded-xl text-xs font-bold border border-brand-orange bg-brand-orange text-black transition">Entrega</button>
+            <button type="button" id="btn-type-pickup" onclick="setDeliveryType('pickup')" class="py-2 px-3 rounded-xl text-xs font-bold border border-brand-border bg-brand-card text-brand-cream transition">Retirar no local (Grátis)</button>
+          </div>
+
+        </div>
+
+        <!-- Coupon -->
+        <div class="pt-3 border-t border-brand-border space-y-2">
+          <label class="text-xs font-semibold text-brand-muted">Cupom de desconto</label>
+          <div class="flex gap-2">
+            <input id="coupon-input" type="text" placeholder="Ex.: ROTA10" class="flex-1 px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm uppercase text-brand-cream focus:outline-none focus:border-brand-orange" />
+            <button onclick="applyCoupon()" class="px-4 py-2 rounded-xl bg-brand-card border border-brand-orange text-brand-orange hover:bg-brand-orange hover:text-black text-xs font-bold transition">Aplicar</button>
+          </div>
+          <p id="coupon-feedback" class="text-xs"></p>
+        </div>
+
+        <!-- Customer Data -->
+        <div class="pt-3 border-t border-brand-border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-brand-muted">Cadastro obrigatório para pedido</span>
+            <button onclick="closeCartModal(); openAccountModal();" class="text-xs text-brand-orange font-bold hover:underline">Cadastrar / Editar</button>
+          </div>
+          <div id="cart-customer-warning" class="hidden p-2.5 rounded-xl bg-amber-950/60 border border-amber-600/50 text-amber-200 text-xs" style="display:none;">
+            Você precisa completar seu cadastro em <strong>Minha Conta</strong> antes de finalizar o pedido.
+          </div>
+          <input id="order-name" type="text" readonly placeholder="Nome completo (preenchido no cadastro)" class="w-full px-3 py-2 rounded-xl bg-brand-card/60 border border-brand-border text-sm text-brand-cream cursor-not-allowed" />
+          <input id="order-phone" type="text" readonly placeholder="WhatsApp com DDD" class="w-full px-3 py-2 rounded-xl bg-brand-card/60 border border-brand-border text-sm text-brand-cream cursor-not-allowed" />
+          <input id="order-address" type="text" readonly placeholder="Endereço completo" class="w-full px-3 py-2 rounded-xl bg-brand-card/60 border border-brand-border text-sm text-brand-cream cursor-not-allowed" />
+          <select id="order-payment" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream">
+            <option value="Pix">Pix</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+            <option value="Cartão de Débito">Cartão de Débito</option>
+            <option value="Dinheiro">Dinheiro</option>
+          </select>
+          <textarea id="order-notes" rows="2" placeholder="Observações (ex.: sem cebola, troco para R$ 50...)" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream"></textarea>
+        </div>
+
+        <!-- Summary -->
+        <div class="pt-3 border-t border-brand-border space-y-1 text-sm">
+          <div class="flex justify-between text-brand-muted"><span>Subtotal</span><span id="cart-subtotal">R$ 0,00</span></div>
+          <div class="flex justify-between text-brand-muted"><span>Taxa de entrega (<span id="cart-distance-label">por km</span>)</span><span id="cart-shipping">R$ 0,00</span></div>
+          <div id="cart-discount-row" class="hidden flex justify-between text-emerald-400" style="display:none;"><span>Desconto</span><span id="cart-discount">- R$ 0,00</span></div>
+          <div class="flex justify-between font-extrabold text-base text-brand-cream pt-1"><span>Total</span><span id="cart-total">R$ 0,00</span></div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-brand-border flex gap-2">
+        <button onclick="copyOrderSummary()" class="px-3 py-3 rounded-xl bg-brand-card border border-brand-border text-xs font-semibold text-brand-cream hover:border-brand-orange">Copiar</button>
+        <button id="btn-send-whatsapp" onclick="sendOrderWhatsApp()" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-sm transition">Enviar no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER ACCOUNT MODAL -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" style="display:none;">
+    <div class="w-full sm:max-w-md max-h-[92vh] bg-brand-surface border border-brand-border rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
+        <h3 class="font-slab text-base text-brand-cream">Minha Conta (Cadastro)</h3>
+        <button onclick="closeAccountModal()" class="w-8 h-8 rounded-lg bg-brand-card text-brand-muted hover:text-brand-cream">✕</button>
+      </div>
+      <form onsubmit="saveCustomerAccount(event)" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <p class="text-xs text-brand-muted">Preencha seus dados uma única vez para liberar seus pedidos e calcular o frete pelo seu endereço.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cust-firstName" required type="text" placeholder="Nome" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+          <input id="cust-lastName" required type="text" placeholder="Sobrenome" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+        </div>
+        <input id="cust-login" required type="text" placeholder="E-mail ou telefone" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+        <input id="cust-whatsapp" required type="text" placeholder="WhatsApp com DDD" oninput="maskPhone(this)" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+        <div class="grid grid-cols-3 gap-2">
+          <input id="cust-cep" type="text" placeholder="CEP (opcional)" oninput="maskCep(this); lookupCep(this.value);" class="col-span-1 w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+          <input id="cust-number" required type="text" placeholder="Nº da casa" class="col-span-2 w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+        </div>
+        <p id="cep-feedback" class="hidden text-[11px] -mt-1"></p>
+        <input id="cust-street" required type="text" placeholder="Rua / Logradouro" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+        <input id="cust-neighborhood" required type="text" placeholder="Bairro (ex.: Afogados)" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+        <input id="cust-ref" type="text" placeholder="Ponto de referência" class="w-full px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="logoutCustomer()" class="px-3 py-2.5 rounded-xl bg-brand-card border border-brand-border text-xs text-brand-muted hover:text-red-400">Sair</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-orange hover:bg-orange-500 text-black font-bold text-sm">Salvar Cadastro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MANAGER MODAL -->
+  <div id="manager-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" style="display:none;">
+    <div class="w-full max-w-4xl max-h-[92vh] bg-brand-surface border border-brand-border rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-brand-border flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h3 class="font-slab text-base text-brand-cream">Área do Gestor</h3>
+          <span id="fb-status-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-brand-card border border-brand-border text-brand-muted">Local</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-manager-logout" onclick="managerLogout()" class="hidden px-2.5 py-1 rounded-lg bg-red-950/60 text-red-300 text-xs border border-red-800/50" style="display:none;">Sair</button>
+          <button onclick="closeManagerModal()" class="w-8 h-8 rounded-lg bg-brand-card text-brand-muted hover:text-brand-cream">✕</button>
+        </div>
+      </div>
+
+      <!-- Manager Login View -->
+      <div id="manager-login-view" class="p-6 max-w-sm mx-auto w-full space-y-4">
+        <p class="text-sm text-brand-muted text-center">Entre com seu e-mail e senha de gestor configurados no Firebase.</p>
+        <form onsubmit="managerLogin(event)" class="space-y-3">
+          <input id="mgr-email" type="email" required placeholder="E-mail do gestor" class="w-full px-3 py-2.5 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+          <input id="mgr-password" type="password" required placeholder="Senha" class="w-full px-3 py-2.5 rounded-xl bg-brand-card border border-brand-border text-sm text-brand-cream" />
+          <p id="mgr-login-error" class="text-xs text-red-400 hidden"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-orange hover:bg-orange-500 text-black font-bold text-sm">Entrar</button>
+        </form>
+      </div>
+
+      <!-- Manager Dashboard View -->
+      <div id="manager-dashboard-view" class="hidden flex-1 flex flex-col overflow-hidden" style="display:none;">
+        <div class="px-4 py-2.5 border-b border-brand-border flex gap-2 overflow-x-auto no-scrollbar bg-brand-bg/50">
+          <button onclick="switchMgrTab('items')" data-tab="items" class="mgr-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-orange text-black">Itens</button>
+          <button onclick="switchMgrTab('promos')" data-tab="promos" class="mgr-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-card text-brand-muted">Promoções</button>
+          <button onclick="switchMgrTab('categories')" data-tab="categories" class="mgr-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-card text-brand-muted">Categorias</button>
+          <button onclick="switchMgrTab('coupons')" data-tab="coupons" class="mgr-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-card text-brand-muted">Cupons</button>
+          <button onclick="switchMgrTab('hours')" data-tab="hours" class="mgr-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-card text-brand-muted">Funcionamento / Frete</button>
+          <button onclick="switchMgrTab('customers')" data-tab="customers" class="mgr-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-card text-brand-muted">Clientes</button>
+        </div>
+        <div id="manager-tab-content" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-brand-card border border-brand-orange/60 text-brand-cream text-xs font-semibold shadow-2xl" style="display:none;"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const WHATSAPP_NUMBER = "5581998310704";
+      const STORE_ADDRESS = "Rua da Bacia, Nº 55 - Afogados, Recife - PE";
+      // Coordenadas aproximadas da Rua da Bacia, 55 - Afogados, Recife - PE
+      const DEFAULT_STORE_LAT = -8.0757;
+      const DEFAULT_STORE_LNG = -34.9062;
+
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCnwpttvgali7InTbxsQZLIbGIPMDLyxxc",
+        authDomain: "rota-do-sabor-346b5.firebaseapp.com",
+        projectId: "rota-do-sabor-346b5",
+        storageBucket: "rota-do-sabor-346b5.firebasestorage.app",
+        messagingSenderId: "673425166090",
+        appId: "1:673425166090:web:1299e7a0dfe57dcec5f4f3"
+      };
+
+      const DEFAULT_SVG_LOGO = `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 42 Q60 6 108 42 L100 94 Q60 116 20 94 Z" fill="#141210" stroke="#F4EFE6" stroke-width="3.5"/>
+        <path d="M18 46 Q60 14 102 46 L95 89 Q60 108 25 89 Z" fill="none" stroke="#F27D16" stroke-width="2" stroke-dasharray="5 4"/>
+        <path d="M60 14 C52 14 48 20 48 26 C48 34 60 44 60 44 C60 44 72 34 72 26 C72 20 68 14 60 14 Z" fill="#F27D16"/>
+        <circle cx="60" cy="26" r="4.5" fill="#F4EFE6"/>
+        <text x="60" y="64" text-anchor="middle" fill="#F4EFE6" font-family="Alfa Slab One, serif" font-size="21">ROTA</text>
+        <text x="60" y="75" text-anchor="middle" fill="#F27D16" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="8">— DO —</text>
+        <text x="60" y="93" text-anchor="middle" fill="#F27D16" font-family="Permanent Marker, cursive" font-size="20">SABOR</text>
+      </svg>`;
+
+      const DEFAULT_CATEGORIES = [
+        { id: "lanches", name: "Lanches", emoji: "🍔", active: true, order: 1 },
+        { id: "regionais", name: "Pratos Regionais", emoji: "🥘", active: true, order: 2 },
+        { id: "porcoes", name: "Porções", emoji: "🍟", active: true, order: 3 },
+        { id: "bebidas", name: "Bebidas", emoji: "🥤", active: true, order: 4 },
+        { id: "sobremesas", name: "Sobremesas", emoji: "🍮", active: true, order: 5 }
+      ];
+
+      const DEFAULT_ITEMS = [
+        { id: "i1", name: "X-Burguer Especial", category: "lanches", price: 16.00, desc: "Pão, carne, queijo e verduras frescas.", image: "", emoji: "🍔", available: true },
+        { id: "i2", name: "Cuscuz com Charque (100g)", category: "regionais", price: 22.00, desc: "Cuscuz quentinho com 100g de charque desfiada na manteiga da terra.", image: "", emoji: "🥘", available: true },
+        { id: "i3", name: "Arrumadinho Nordestino de Charque (100g)", category: "regionais", price: 26.00, desc: "Feijão macassar, farofa, vinagrete e 100g de charque.", image: "", emoji: "🍛", available: true },
+        { id: "i4", name: "Escondidinho de Charque (100g)", category: "regionais", price: 25.00, desc: "Purê cremoso de macaxeira gratinado com 100g de charque.", image: "", emoji: "🍲", available: true },
+        { id: "i5", name: "Batata Frita", category: "porcoes", price: 14.00, desc: "Porção crocante servida na hora.", image: "", emoji: "🍟", available: true },
+        { id: "i6", name: "Refrigerante Lata", category: "bebidas", price: 6.00, desc: "Lata 350ml bem gelada.", image: "", emoji: "🥤", available: true },
+        { id: "i7", name: "Suco Natural", category: "bebidas", price: 8.00, desc: "Feito na hora com frutas selecionadas.", image: "", emoji: "🧃", available: true },
+        { id: "i8", name: "Pudim", category: "sobremesas", price: 9.00, desc: "Fatia cremosa com calda de caramelo.", image: "", emoji: "🍮", available: true }
+      ];
+
+      const DEFAULT_PROMOS = [
+        { id: "p1", title: "Terça da Charque (100g)", subtitle: "Cuscuz, Arrumadinho ou Escondidinho saindo quentinho!", badge: "DESTAQUE", itemId: "i2", image: "" },
+        { id: "p2", title: "10% OFF no 1º pedido", subtitle: "Use o cupom ROTA10 em compras acima de R$ 25,00.", badge: "CUPOM", image: "" },
+        { id: "p3", title: "R$ 5 OFF na Entrega", subtitle: "Use o cupom FRETE5 em pedidos acima de R$ 20,00.", badge: "PROMOÇÃO", image: "" }
+      ];
+
+      const DEFAULT_COUPONS = [
+        { id: "c1", code: "ROTA10", type: "percent", value: 10, minOrder: 25, desc: "10% OFF acima de R$ 25", active: true },
+        { id: "c2", code: "FRETE5", type: "fixed", value: 5, minOrder: 20, desc: "R$ 5 OFF acima de R$ 20", active: true }
+      ];
+
+      const DEFAULT_HOURS = {
+        mode: "weekly",
+        openAt: "",
+        closeAt: "",
+        closedMessage: "Estamos fechados no momento. Funcionamos de segunda a sábado, das 18:00 às 23:59!",
+        weeklyDays: [1, 2, 3, 4, 5, 6],
+        weeklyOpen: "18:00",
+        weeklyClose: "23:59"
+      };
+      const DEFAULT_DELIVERY = {
+        fee1km: 5.00,
+        fee3km: 8.00,
+        feeOver3km: 12.00,
+        maxRadiusKm: 5.0,
+        storeLat: DEFAULT_STORE_LAT,
+        storeLng: DEFAULT_STORE_LNG
+      };
+
+      function safeLoad(key, fallback) {
+        try {
+          const raw = localStorage.getItem("rds_" + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+      }
+      function safeSave(key, val) {
+        try { localStorage.setItem("rds_" + key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      const state = {
+        categories: safeLoad("categories", DEFAULT_CATEGORIES),
+        items: safeLoad("items", DEFAULT_ITEMS),
+        promos: safeLoad("promos", DEFAULT_PROMOS),
+        coupons: safeLoad("coupons", DEFAULT_COUPONS),
+        hours: safeLoad("hours", DEFAULT_HOURS),
+        delivery: Object.assign({}, DEFAULT_DELIVERY, safeLoad("delivery", {})),
+        logoUrl: safeLoad("logoUrl", ""),
+        customers: safeLoad("customers", []),
+        currentCustomer: safeLoad("currentCustomer", null),
+        cart: safeLoad("cart", []),
+        deliveryType: safeLoad("deliveryType", "delivery"),
+        distanceKm: safeLoad("distanceKm", null),
+        distanceSource: "",
+        activeCategory: "all",
+        search: "",
+        appliedCoupon: null,
+        promoIdx: 0,
+        mgrTab: "items",
+        fbReady: false,
+        fbUser: null,
+        deletedIds: safeLoad("deletedIds", [])
+      };
+
+      let fbAuth = null, fbDb = null, fbModAuth = null, fbModDb = null, promoTimer = null;
+
+      function fmtBRL(v) { return "R$ " + Number(v || 0).toFixed(2).replace(".", ","); }
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        el.style.display = "block";
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.classList.add("hidden"); el.style.display = "none"; }, 3200);
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+
+      function getFeeForKm(km) {
+        const d = state.delivery || DEFAULT_DELIVERY;
+        if (km === null || isNaN(km)) return Number(d.fee3km ?? 8.00);
+        if (km <= 1) return Number(d.fee1km ?? 5.00);
+        if (km <= 3) return Number(d.fee3km ?? 8.00);
+        return Number(d.feeOver3km ?? 12.00);
+      }
+
+      function calcShipping() {
+        if (state.deliveryType === "pickup") return 0;
+        return Math.max(0, getFeeForKm(state.distanceKm));
+      }
+
+      function isOutOfCoverage() {
+        if (state.deliveryType !== "delivery") return false;
+        const maxR = Number(state.delivery?.maxRadiusKm ?? 0);
+        if (maxR <= 0 || state.distanceKm === null || isNaN(state.distanceKm)) return false;
+        return state.distanceKm > maxR;
+      }
+
+      async function geocodeAddressAndCalc(user) {
+        const statusEl = document.getElementById("delivery-km-status");
+        if (!user) return;
+        const query = `${user.street}, ${user.number}, ${user.neighborhood || "Afogados"}, Recife, PE, ${user.cep || ""}, Brasil`;
+        if (statusEl) statusEl.textContent = "Calculando distância pelo endereço...";
+        try {
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+          const res = await fetch(url, { headers: { "Accept": "application/json" } });
+          const data = await res.json();
+          if (data && data.length > 0) {
+            const lat = parseFloat(data[0].lat);
+            const lng = parseFloat(data[0].lon);
+            const sLat = Number(state.delivery?.storeLat ?? DEFAULT_STORE_LAT);
+            const sLng = Number(state.delivery?.storeLng ?? DEFAULT_STORE_LNG);
+            state.distanceKm = haversineKm(sLat, sLng, lat, lng);
+            state.distanceSource = "endereço";
+            safeSave("distanceKm", state.distanceKm);
+            renderCart();
+            toast(`Distância calculada: ${state.distanceKm.toFixed(2).replace(".", ",")} km`);
+          } else {
+            if (statusEl) statusEl.textContent = "Endereço não localizado no mapa. Será aplicada a taxa padrão.";
+          }
+        } catch (e) {
+          if (statusEl) statusEl.textContent = "Será aplicada a taxa padrão.";
+        }
+      }
+
+      window.calcDistanceByGPS = function () {
+        const statusEl = document.getElementById("delivery-km-status");
+        if (!navigator.geolocation) {
+          toast("Seu navegador não suporta GPS.");
+          return;
+        }
+        statusEl.textContent = "Obtendo sua localização...";
+        navigator.geolocation.getCurrentPosition(pos => {
+          const sLat = Number(state.delivery?.storeLat ?? DEFAULT_STORE_LAT);
+          const sLng = Number(state.delivery?.storeLng ?? DEFAULT_STORE_LNG);
+          state.distanceKm = haversineKm(sLat, sLng, pos.coords.latitude, pos.coords.longitude);
+          state.distanceSource = "GPS";
+          safeSave("distanceKm", state.distanceKm);
+          renderCart();
+          toast(`Distância pelo GPS: ${state.distanceKm.toFixed(2).replace(".", ",")} km`);
+        }, () => {
+          statusEl.textContent = "Permissão de localização negada. Ative o GPS do celular.";
+          toast("Não foi possível obter o GPS.");
+        }, { enableHighAccuracy: true, timeout: 10000 });
+      };
+
+      function renderLogos() {
+        const html = state.logoUrl
+          ? `<img src="${state.logoUrl}" alt="Rota do Sabor" class="w-full h-full object-contain rounded-lg" />`
+          : DEFAULT_SVG_LOGO;
+        document.getElementById("header-logo-container").innerHTML = html;
+        document.getElementById("footer-logo-container").innerHTML = html;
+        document.getElementById("footer-whatsapp-link").href = `https://wa.me/${WHATSAPP_NUMBER}`;
+      }
+
+      function isStoreOpen() {
+        const h = Object.assign({}, DEFAULT_HOURS, state.hours || {});
+        if (h.mode === "open") return { open: true, text: "Aberto" };
+        if (h.mode === "closed") return { open: false, text: h.closedMessage || "Fechado no momento." };
+        const now = new Date();
+        if (h.mode === "weekly") {
+          const day = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sab
+          const days = Array.isArray(h.weeklyDays) ? h.weeklyDays : [1, 2, 3, 4, 5, 6];
+          if (!days.includes(day)) return { open: false, text: h.closedMessage || "Fechado hoje." };
+          const [oh, om] = (h.weeklyOpen || "18:00").split(":").map(Number);
+          const [ch, cm] = (h.weeklyClose || "23:59").split(":").map(Number);
+          const curMin = now.getHours() * 60 + now.getMinutes();
+          const openMin = oh * 60 + (om || 0);
+          const closeMin = ch * 60 + (cm || 0);
+          if (openMin <= closeMin) {
+            if (curMin >= openMin && curMin <= closeMin) return { open: true, text: "Aberto" };
+          } else {
+            if (curMin >= openMin || curMin <= closeMin) return { open: true, text: "Aberto" };
+          }
+          return { open: false, text: h.closedMessage || `Fechado agora. Abrimos às ${h.weeklyOpen || "18:00"}.` };
+        }
+        const o = h.openAt ? new Date(h.openAt) : null;
+        const c = h.closeAt ? new Date(h.closeAt) : null;
+        if (o && c && now >= o && now <= c) return { open: true, text: "Aberto" };
+        return { open: false, text: h.closedMessage || "Fechado no momento." };
+      }
+
+      function renderStatus() {
+        const st = isStoreOpen();
+        const badge = document.getElementById("header-status-badge");
+        const banner = document.getElementById("status-banner");
+        const alertBox = document.getElementById("cart-closed-alert");
+        const btn = document.getElementById("btn-send-whatsapp");
+        if (st.open) {
+          badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Aberto`;
+          banner.classList.add("hidden"); banner.style.display = "none";
+          alertBox.classList.add("hidden"); alertBox.style.display = "none";
+          if (isOutOfCoverage()) {
+            btn.disabled = true; btn.classList.add("opacity-50", "cursor-not-allowed");
+          } else {
+            btn.disabled = false; btn.classList.remove("opacity-50", "cursor-not-allowed");
+          }
+        } else {
+          badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30 whitespace-nowrap";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-400"></span> Fechado`;
+          banner.textContent = "🔴 " + st.text;
+          banner.classList.remove("hidden"); banner.style.display = "block";
+          alertBox.textContent = "Loja fechada: " + st.text;
+          alertBox.classList.remove("hidden"); alertBox.style.display = "block";
+          btn.disabled = true; btn.classList.add("opacity-50", "cursor-not-allowed");
+        }
+      }
+
+      function renderPromos() {
+        const track = document.getElementById("promo-track");
+        const dots = document.getElementById("promo-dots");
+        const list = state.promos.length ? state.promos : DEFAULT_PROMOS;
+        if (state.promoIdx >= list.length) state.promoIdx = 0;
+        track.innerHTML = list.map(p => {
+          const linked = p.itemId ? state.items.find(i => i.id === p.itemId) : null;
+          const clickable = !!linked;
+          return `
+          <div ${clickable ? `onclick="openPromoProduct('${linked.id}')" role="button" tabindex="0"` : ""} class="w-full shrink-0 relative h-40 sm:h-52 flex items-center px-6 sm:px-10 bg-gradient-to-r from-[#24160A] via-brand-card to-[#161311] ${clickable ? "cursor-pointer group" : ""}">
+            ${p.image ? `<img src="${p.image}" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:opacity-45 transition" />` : ""}
+            <div class="relative z-10 max-w-lg space-y-1.5">
+              <span class="inline-block px-2 py-0.5 rounded bg-brand-orange text-black text-[10px] font-extrabold uppercase tracking-wider">${p.badge || "PROMO"}</span>
+              <h2 class="font-slab text-xl sm:text-3xl text-brand-cream leading-tight">${p.title}</h2>
+              <p class="text-xs sm:text-sm text-brand-cream/80">${p.subtitle || ""}</p>
+              ${linked ? `<div class="pt-1 flex items-center gap-2"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-orange text-black text-xs font-extrabold">${fmtBRL(linked.price)} • Adicionar</span></div>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+        dots.innerHTML = list.map((_, i) => `<button onclick="goPromo(${i})" class="w-2 h-2 rounded-full ${i === state.promoIdx ? "bg-brand-orange w-5" : "bg-white/30"} transition-all"></button>`).join("");
+        track.style.transform = `translateX(-${state.promoIdx * 100}%)`;
+      }
+
+      window.nextPromo = function () { state.promoIdx = (state.promoIdx + 1) % Math.max(1, state.promos.length); renderPromos(); };
+      window.prevPromo = function () { const n = Math.max(1, state.promos.length); state.promoIdx = (state.promoIdx - 1 + n) % n; renderPromos(); };
+      window.goPromo = function (i) { state.promoIdx = i; renderPromos(); };
+
+      function startPromoAuto() {
+        clearInterval(promoTimer);
+        promoTimer = setInterval(window.nextPromo, 4000);
+        const box = document.getElementById("promo-carousel");
+        box.onmouseenter = () => clearInterval(promoTimer);
+        box.onmouseleave = () => { clearInterval(promoTimer); promoTimer = setInterval(window.nextPromo, 4000); };
+      }
+
+      function renderCategories() {
+        const tabs = document.getElementById("category-tabs");
+        const active = [...state.categories].filter(c => c.active !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
+        const all = [{ id: "all", name: "Todos", emoji: "🔥" }, ...active];
+        tabs.innerHTML = all.map(c => {
+          const sel = state.activeCategory === c.id;
+          return `<button onclick="selectCategory('${c.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition ${sel ? "bg-brand-orange text-black border-brand-orange" : "bg-brand-card text-brand-cream border-brand-border hover:border-brand-orange/60"}">${c.emoji || ""} ${c.name}</button>`;
+        }).join("");
+      }
+
+      window.selectCategory = function (id) { state.activeCategory = id; renderCategories(); renderMenu(); };
+
+      function renderMenu() {
+        const grid = document.getElementById("menu-grid");
+        const q = state.search.trim().toLowerCase();
+        const filtered = state.items.filter(it => {
+          if (it.available === false) return false;
+          if (state.activeCategory !== "all" && it.category !== state.activeCategory) return false;
+          if (q && !(it.name.toLowerCase().includes(q) || (it.desc || "").toLowerCase().includes(q))) return false;
+          return true;
+        });
+        document.getElementById("items-count").textContent = `${filtered.length} ite${filtered.length === 1 ? "m" : "ns"}`;
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-brand-muted">Nenhum item encontrado.</div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map(it => `
+          <div id="menu-item-${it.id}" class="rounded-2xl bg-brand-card border border-brand-border hover:border-brand-orange/60 transition overflow-hidden flex items-center gap-3 p-3">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl bg-brand-bg flex items-center justify-center overflow-hidden">
+              ${it.image ? `<img src="${it.image}" alt="${it.name}" class="w-full h-full object-cover" />` : `<span class="text-4xl">${it.emoji || "🍽️"}</span>`}
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm sm:text-base text-brand-cream leading-snug">${it.name}</h3>
+                <p class="text-xs text-brand-muted mt-0.5 line-clamp-2">${it.desc || ""}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-brand-orange text-sm sm:text-base">${fmtBRL(it.price)}</span>
+                <button onclick="addToCart('${it.id}')" class="px-3 py-1.5 rounded-xl bg-brand-orange hover:bg-orange-500 text-black text-xs font-extrabold transition shrink-0">+ Adicionar</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      window.openPromoProduct = function (itemId) {
+        const it = state.items.find(i => i.id === itemId);
+        if (!it) return;
+        window.addToCart(itemId);
+      };
+
+      window.addToCart = function (id) {
+        const ex = state.cart.find(c => c.id === id);
+        if (ex) ex.qty += 1; else state.cart.push({ id, qty: 1 });
+        safeSave("cart", state.cart);
+        updateCartBadge();
+        toast("Item adicionado à sacola!");
+        window.openCartModal();
+      };
+
+      function updateCartBadge() {
+        document.getElementById("cart-badge").textContent = state.cart.reduce((s, c) => s + c.qty, 0);
+      }
+
+      window.setDeliveryType = function (type) {
+        state.deliveryType = type;
+        safeSave("deliveryType", type);
+        renderCart();
+      };
+
+      function renderCart() {
+        const list = document.getElementById("cart-items-list");
+        let subtotal = 0;
+        if (!state.cart.length) {
+          list.innerHTML = `<p class="text-sm text-brand-muted text-center py-6">Sua sacola está vazia.</p>`;
+        } else {
+          list.innerHTML = state.cart.map(c => {
+            const it = state.items.find(i => i.id === c.id);
+            if (!it) return "";
+            subtotal += it.price * c.qty;
+            return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-card border border-brand-border">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-brand-cream truncate">${it.name}</p>
+                <p class="text-xs text-brand-orange">${fmtBRL(it.price * c.qty)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="chgQty('${it.id}',-1)" class="w-7 h-7 rounded-lg bg-brand-bg border border-brand-border text-sm">−</button>
+                <span class="w-6 text-center text-xs font-bold">${c.qty}</span>
+                <button onclick="chgQty('${it.id}',1)" class="w-7 h-7 rounded-lg bg-brand-bg border border-brand-border text-sm">+</button>
+              </div>
+            </div>`;
+          }).join("");
+        }
+
+        const btnDel = document.getElementById("btn-type-delivery");
+        const btnPic = document.getElementById("btn-type-pickup");
+        const distLabel = document.getElementById("cart-distance-label");
+        if (state.deliveryType === "delivery") {
+          btnDel.className = "py-2 px-3 rounded-xl text-xs font-bold border border-brand-orange bg-brand-orange text-black transition";
+          btnPic.className = "py-2 px-3 rounded-xl text-xs font-bold border border-brand-border bg-brand-card text-brand-cream transition";
+          if (distLabel) distLabel.textContent = (state.distanceKm !== null && !isNaN(state.distanceKm)) ? `${state.distanceKm.toFixed(1).replace(".", ",")} km` : "entrega";
+        } else {
+          btnPic.className = "py-2 px-3 rounded-xl text-xs font-bold border border-brand-orange bg-brand-orange text-black transition";
+          btnDel.className = "py-2 px-3 rounded-xl text-xs font-bold border border-brand-border bg-brand-card text-brand-cream transition";
+          if (distLabel) distLabel.textContent = "retirada";
+        }
+
+        const shipping = state.cart.length ? calcShipping() : 0;
+        let discount = 0;
+        if (state.appliedCoupon) {
+          const cp = state.appliedCoupon;
+          if (subtotal >= (cp.minOrder || 0)) {
+            discount = cp.type === "percent" ? subtotal * (cp.value / 100) : cp.value;
+          }
+        }
+        const total = Math.max(0, subtotal + shipping - discount);
+        document.getElementById("cart-subtotal").textContent = fmtBRL(subtotal);
+        const outOfRange = isOutOfCoverage();
+        document.getElementById("cart-shipping").textContent = state.deliveryType === "pickup" ? "Grátis" : (outOfRange ? "Sem cobertura" : fmtBRL(shipping));
+        const covAlert = document.getElementById("cart-coverage-alert");
+        if (covAlert) {
+          if (outOfRange) {
+            const maxR = Number(state.delivery?.maxRadiusKm ?? 5).toFixed(1).replace(".", ",");
+            covAlert.textContent = `Sem cobertura de entrega: seu endereço está a ${state.distanceKm.toFixed(1).replace(".", ",")} km e nosso limite é ${maxR} km. Você pode escolher "Retirar no local (Grátis)".`;
+            covAlert.classList.remove("hidden"); covAlert.style.display = "block";
+          } else {
+            covAlert.classList.add("hidden"); covAlert.style.display = "none";
+          }
+        }
+        const dRow = document.getElementById("cart-discount-row");
+        if (discount > 0) {
+          dRow.classList.remove("hidden"); dRow.style.display = "flex";
+          document.getElementById("cart-discount").textContent = "- " + fmtBRL(discount);
+        } else {
+          dRow.classList.add("hidden"); dRow.style.display = "none";
+        }
+        document.getElementById("cart-total").textContent = fmtBRL(total);
+
+        const warn = document.getElementById("cart-customer-warning");
+        if (state.currentCustomer) {
+          const u = state.currentCustomer;
+          warn.classList.add("hidden"); warn.style.display = "none";
+          document.getElementById("order-name").value = `${u.firstName} ${u.lastName}`.trim();
+          document.getElementById("order-phone").value = u.whatsapp || "";
+          document.getElementById("order-address").value = `${u.street}, Nº ${u.number}${u.neighborhood ? " - " + u.neighborhood : ""} - CEP ${u.cep}${u.ref ? " (Ref: " + u.ref + ")" : ""}`;
+        } else {
+          warn.classList.remove("hidden"); warn.style.display = "block";
+          document.getElementById("order-name").value = "";
+          document.getElementById("order-phone").value = "";
+          document.getElementById("order-address").value = "";
+        }
+        renderStatus();
+      }
+
+      window.chgQty = function (id, d) {
+        const idx = state.cart.findIndex(c => c.id === id);
+        if (idx === -1) return;
+        state.cart[idx].qty += d;
+        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+        safeSave("cart", state.cart);
+        updateCartBadge();
+        renderCart();
+      };
+
+      window.applyCoupon = function () {
+        const code = document.getElementById("coupon-input").value.trim().toUpperCase();
+        const fb = document.getElementById("coupon-feedback");
+        const cp = state.coupons.find(c => c.code.toUpperCase() === code && c.active !== false);
+        const subtotal = state.cart.reduce((s, c) => {
+          const it = state.items.find(i => i.id === c.id);
+          return s + (it ? it.price * c.qty : 0);
+        }, 0);
+        if (!cp) { state.appliedCoupon = null; fb.textContent = "Cupom inválido ou inativo."; fb.className = "text-xs text-red-400"; }
+        else if (subtotal < (cp.minOrder || 0)) { state.appliedCoupon = null; fb.textContent = `Pedido mínimo de ${fmtBRL(cp.minOrder)} para este cupom.`; fb.className = "text-xs text-amber-400"; }
+        else { state.appliedCoupon = cp; fb.textContent = `Cupom ${cp.code} aplicado!`; fb.className = "text-xs text-emerald-400"; }
+        renderCart();
+      };
+
+      function buildOrderMessage() {
+        const lines = ["*NOVO PEDIDO — ROTA DO SABOR*"];
+        let subtotal = 0;
+        state.cart.forEach(c => {
+          const it = state.items.find(i => i.id === c.id);
+          if (it) { subtotal += it.price * c.qty; lines.push(`• ${c.qty}x ${it.name} (${fmtBRL(it.price * c.qty)})`); }
+        });
+        const shipping = calcShipping();
+        let discount = 0;
+        if (state.appliedCoupon && subtotal >= (state.appliedCoupon.minOrder || 0)) {
+          discount = state.appliedCoupon.type === "percent" ? subtotal * (state.appliedCoupon.value / 100) : state.appliedCoupon.value;
+        }
+        lines.push("", `Subtotal: ${fmtBRL(subtotal)}`);
+        lines.push(`Tipo: ${state.deliveryType === "delivery" ? "Entrega" : "Retirada no local"}`);
+        if (state.deliveryType === "delivery" && state.distanceKm !== null) {
+          lines.push(`Distância (raio): ${state.distanceKm.toFixed(2).replace(".", ",")} km`);
+        }
+        lines.push(`Frete: ${state.deliveryType === "pickup" ? "Grátis" : fmtBRL(shipping)}`);
+        if (discount > 0) lines.push(`Cupom (${state.appliedCoupon.code}): - ${fmtBRL(discount)}`);
+        lines.push(`*Total: ${fmtBRL(Math.max(0, subtotal + shipping - discount))}*`, "");
+        lines.push(`Cliente: ${document.getElementById("order-name").value.trim()}`);
+        lines.push(`WhatsApp: ${document.getElementById("order-phone").value.trim()}`);
+        lines.push(`Endereço: ${document.getElementById("order-address").value.trim()}`);
+        lines.push(`Pagamento: ${document.getElementById("order-payment").value}`);
+        const notes = document.getElementById("order-notes").value.trim();
+        if (notes) lines.push(`Obs.: ${notes}`);
+        return lines.join("\n");
+      }
+
+      window.copyOrderSummary = function () {
+        if (!state.cart.length) return toast("Sua sacola está vazia.");
+        navigator.clipboard?.writeText(buildOrderMessage()).then(() => toast("Resumo copiado!")).catch(() => toast("Não foi possível copiar."));
+      };
+
+      window.sendOrderWhatsApp = function () {
+        if (!isStoreOpen().open) return toast("A loja está fechada no momento.");
+        if (isOutOfCoverage()) return toast("Endereço fora da área de cobertura para entrega.");
+        if (!state.cart.length) return toast("Adicione itens à sacola.");
+        if (!state.currentCustomer) {
+          toast("Faça seu cadastro em Minha Conta para finalizar!");
+          closeCartModal();
+          openAccountModal();
+          return;
+        }
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildOrderMessage())}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+      };
+
+      window.openCartModal = function () {
+        renderCart();
+        const m = document.getElementById("cart-modal");
+        m.classList.remove("hidden"); m.style.display = "flex";
+        if (state.deliveryType === "delivery" && state.currentCustomer && state.distanceKm === null) {
+          geocodeAddressAndCalc(state.currentCustomer);
+        }
+      };
+      window.closeCartModal = function () { const m = document.getElementById("cart-modal"); m.classList.add("hidden"); m.style.display = "none"; };
+
+      window.maskPhone = function (el) {
+        let v = el.value.replace(/\D/g, "").slice(0, 11);
+        if (v.length > 6) el.value = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+        else if (v.length > 2) el.value = `(${v.slice(0,2)}) ${v.slice(2)}`;
+        else el.value = v;
+      };
+      window.maskCep = function (el) {
+        let v = el.value.replace(/\D/g, "").slice(0, 8);
+        el.value = v.length > 5 ? `${v.slice(0,5)}-${v.slice(5)}` : v;
+      };
+
+      let lastCepLooked = "";
+      window.lookupCep = async function (raw) {
+        const digits = String(raw || "").replace(/\D/g, "");
+        const fb = document.getElementById("cep-feedback");
+        if (digits.length < 8) {
+          lastCepLooked = "";
+          if (fb) { fb.classList.add("hidden"); fb.textContent = ""; }
+          return;
+        }
+        if (digits === lastCepLooked) return;
+        lastCepLooked = digits;
+        if (fb) {
+          fb.textContent = "Buscando endereço pelo CEP...";
+          fb.className = "text-[11px] -mt-1 text-brand-muted";
+          fb.classList.remove("hidden");
+        }
+        try {
+          const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+          const data = await res.json();
+          if (data.erro) {
+            if (fb) {
+              fb.textContent = "CEP não encontrado. Preencha rua e bairro manualmente.";
+              fb.className = "text-[11px] -mt-1 text-amber-400";
+            }
+            return;
+          }
+          const streetEl = document.getElementById("cust-street");
+          const neighEl = document.getElementById("cust-neighborhood");
+          if (streetEl && data.logradouro) streetEl.value = data.logradouro;
+          if (neighEl && data.bairro) neighEl.value = data.bairro;
+          if (fb) {
+            fb.textContent = "Endereço encontrado! Informe o nº da casa e referência.";
+            fb.className = "text-[11px] -mt-1 text-emerald-400";
+          }
+          const numEl = document.getElementById("cust-number");
+          if (numEl && !numEl.value) numEl.focus();
+        } catch (e) {
+          if (fb) {
+            fb.textContent = "Não foi possível consultar o CEP. Preencha manualmente.";
+            fb.className = "text-[11px] -mt-1 text-amber-400";
+          }
+        }
+      };
+
+      function updateAccountLabel() {
+        document.getElementById("account-btn-label").textContent = state.currentCustomer ? state.currentCustomer.firstName : "Minha Conta";
+      }
+
+      window.openAccountModal = function () {
+        const u = state.currentCustomer;
+        if (u) {
+          document.getElementById("cust-firstName").value = u.firstName || "";
+          document.getElementById("cust-lastName").value = u.lastName || "";
+          document.getElementById("cust-login").value = u.login || "";
+          document.getElementById("cust-whatsapp").value = u.whatsapp || "";
+          document.getElementById("cust-cep").value = u.cep || "";
+          document.getElementById("cust-number").value = u.number || "";
+          document.getElementById("cust-street").value = u.street || "";
+          document.getElementById("cust-neighborhood").value = u.neighborhood || "";
+          document.getElementById("cust-ref").value = u.ref || "";
+        }
+        const m = document.getElementById("account-modal"); m.classList.remove("hidden"); m.style.display = "flex";
+      };
+      window.closeAccountModal = function () { const m = document.getElementById("account-modal"); m.classList.add("hidden"); m.style.display = "none"; };
+
+      window.saveCustomerAccount = async function (e) {
+        e.preventDefault();
+        const u = {
+          id: state.currentCustomer?.id || "cust_" + Date.now(),
+          firstName: document.getElementById("cust-firstName").value.trim(),
+          lastName: document.getElementById("cust-lastName").value.trim(),
+          login: document.getElementById("cust-login").value.trim(),
+          whatsapp: document.getElementById("cust-whatsapp").value.trim(),
+          cep: document.getElementById("cust-cep").value.trim(),
+          number: document.getElementById("cust-number").value.trim(),
+          street: document.getElementById("cust-street").value.trim(),
+          neighborhood: document.getElementById("cust-neighborhood").value.trim(),
+          ref: document.getElementById("cust-ref").value.trim()
+        };
+        state.currentCustomer = u;
+        const idx = state.customers.findIndex(c => c.id === u.id || c.login === u.login);
+        if (idx >= 0) state.customers[idx] = u; else state.customers.push(u);
+        safeSave("currentCustomer", u);
+        safeSave("customers", state.customers);
+        await fsSet("customers", u.id, u);
+        updateAccountLabel();
+        closeAccountModal();
+        toast("Cadastro salvo! Calculando frete pelo endereço...");
+        geocodeAddressAndCalc(u);
+      };
+
+      window.logoutCustomer = function () {
+        state.currentCustomer = null;
+        state.distanceKm = null;
+        safeSave("currentCustomer", null);
+        safeSave("distanceKm", null);
+        updateAccountLabel();
+        closeAccountModal();
+        toast("Você saiu da sua conta.");
+      };
+
+      // MANAGER
+      window.openManagerModal = function () {
+        const m = document.getElementById("manager-modal"); m.classList.remove("hidden"); m.style.display = "flex";
+        updateManagerView();
+      };
+      window.closeManagerModal = function () { const m = document.getElementById("manager-modal"); m.classList.add("hidden"); m.style.display = "none"; };
+
+      function updateManagerView() {
+        const lv = document.getElementById("manager-login-view");
+        const dv = document.getElementById("manager-dashboard-view");
+        const lo = document.getElementById("btn-manager-logout");
+        if (state.fbUser) {
+          lv.classList.add("hidden"); lv.style.display = "none";
+          dv.classList.remove("hidden"); dv.style.display = "flex";
+          lo.classList.remove("hidden"); lo.style.display = "inline-block";
+          renderMgrTab();
+        } else {
+          lv.classList.remove("hidden"); lv.style.display = "block";
+          dv.classList.add("hidden"); dv.style.display = "none";
+          lo.classList.add("hidden"); lo.style.display = "none";
+        }
+      }
+
+      window.managerLogin = async function (e) {
+        e.preventDefault();
+        const err = document.getElementById("mgr-login-error");
+        err.classList.add("hidden");
+        const email = document.getElementById("mgr-email").value.trim();
+        const pass = document.getElementById("mgr-password").value;
+        if (!fbAuth || !fbModAuth) {
+          err.textContent = "Firebase ainda não carregou. Verifique sua conexão.";
+          err.classList.remove("hidden");
+          return;
+        }
+        try {
+          const res = await fbModAuth.signInWithEmailAndPassword(fbAuth, email, pass);
+          state.fbUser = res.user;
+          updateManagerView();
+          toast("Bem-vindo ao painel do gestor!");
+        } catch (ex) {
+          err.textContent = "E-mail ou senha inválidos.";
+          err.classList.remove("hidden");
+        }
+      };
+
+      window.managerLogout = async function () {
+        if (fbAuth && fbModAuth) await fbModAuth.signOut(fbAuth);
+        state.fbUser = null;
+        updateManagerView();
+        toast("Sessão encerrada.");
+      };
+
+      window.switchMgrTab = function (tab) {
+        state.mgrTab = tab;
+        document.querySelectorAll(".mgr-tab").forEach(b => {
+          b.className = b.dataset.tab === tab
+            ? "mgr-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-orange text-black"
+            : "mgr-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-card text-brand-muted";
+        });
+        renderMgrTab();
+      };
+
+      function compressImage(file, cb) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 600;
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width * scale; canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            cb(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function renderMgrTab() {
+        const box = document.getElementById("manager-tab-content");
+        if (state.mgrTab === "items") {
+          box.innerHTML = `
+            <form onsubmit="mgrSaveItem(event)" class="p-3 rounded-xl bg-brand-card border border-brand-border grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="mi-id" type="hidden" />
+              <input id="mi-name" required placeholder="Nome do item" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mi-price" required type="number" step="0.01" placeholder="Preço (ex.: 18.00)" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <select id="mi-cat" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream">
+                ${state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}
+              </select>
+              <input id="mi-emoji" placeholder="Emoji (ex.: 🍔)" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mi-desc" placeholder="Descrição / ingredientes" class="sm:col-span-2 px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mi-img-file" type="file" accept="image/*" class="sm:col-span-2 text-xs text-brand-muted" />
+              <button type="submit" class="sm:col-span-2 py-2 rounded-lg bg-brand-orange text-black font-bold text-xs">Salvar Item</button>
+            </form>
+            <div class="space-y-2">${state.items.map(i => `
+              <div class="p-2.5 rounded-xl bg-brand-card border border-brand-border flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-brand-cream truncate">${i.emoji || ""} ${i.name}</p>
+                  <p class="text-[11px] text-brand-orange">${fmtBRL(i.price)}</p>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button type="button" onclick="mgrEditItem('${i.id}')" class="px-2 py-1 rounded bg-brand-bg text-[11px] border border-brand-border">Editar</button>
+                  <button type="button" onclick="mgrDelItem('${i.id}')" class="px-2 py-1 rounded bg-red-950/60 text-red-300 text-[11px] border border-red-800/50">Excluir</button>
+                </div>
+              </div>`).join("")}</div>`;
+        } else if (state.mgrTab === "hours") {
+          const d = state.delivery || DEFAULT_DELIVERY;
+          box.innerHTML = `
+            <div class="p-3 rounded-xl bg-brand-card border border-brand-border space-y-3">
+              <h4 class="font-bold text-xs text-brand-orange uppercase">Frete por Raio (km)</h4>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div><label class="text-[11px] text-brand-muted">Até 1 km (R$)</label><input id="md-fee1" type="number" step="0.50" min="0" value="${Number(d.fee1km ?? 5).toFixed(2)}" class="w-full px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" /></div>
+                <div><label class="text-[11px] text-brand-muted">Até 3 km (R$)</label><input id="md-fee3" type="number" step="0.50" min="0" value="${Number(d.fee3km ?? 8).toFixed(2)}" class="w-full px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" /></div>
+                <div><label class="text-[11px] text-brand-muted">Acima de 3 km (R$)</label><input id="md-feeOver" type="number" step="0.50" min="0" value="${Number(d.feeOver3km ?? 12).toFixed(2)}" class="w-full px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" /></div>
+                <div><label class="text-[11px] text-brand-muted">Raio máximo (km)</label><input id="md-maxRadius" type="number" step="0.5" min="0" value="${Number(d.maxRadiusKm ?? 5).toFixed(1)}" class="w-full px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" /></div>
+              </div>
+              <button onclick="mgrSaveDelivery()" class="w-full py-2 rounded-lg bg-brand-orange text-black font-bold text-xs">Salvar Tabela de Frete</button>
+            </div>
+            <div class="p-3 rounded-xl bg-brand-card border border-brand-border space-y-3">
+              <h4 class="font-bold text-xs text-brand-orange uppercase">Status e Horário</h4>
+              <select id="mh-mode" class="w-full px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream">
+                <option value="weekly" ${state.hours.mode === "weekly" ? "selected" : ""}>Automático por horário semanal</option>
+                <option value="open" ${state.hours.mode === "open" ? "selected" : ""}>Aberto manualmente</option>
+                <option value="closed" ${state.hours.mode === "closed" ? "selected" : ""}>Fechado manualmente</option>
+                <option value="scheduled" ${state.hours.mode === "scheduled" ? "selected" : ""}>Agendado por data específica</option>
+              </select>
+              <div class="p-2.5 rounded-lg bg-brand-bg/60 border border-brand-border space-y-2">
+                <p class="text-[11px] font-semibold text-brand-cream">Horário semanal automático</p>
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                  ${[["0","Dom"],["1","Seg"],["2","Ter"],["3","Qua"],["4","Qui"],["5","Sex"],["6","Sáb"]].map(([val, lbl]) => {
+                    const checked = (Array.isArray(state.hours.weeklyDays) ? state.hours.weeklyDays : [1,2,3,4,5,6]).includes(Number(val));
+                    return `<label class="inline-flex items-center gap-1 px-2 py-1 rounded bg-brand-card border border-brand-border cursor-pointer"><input type="checkbox" class="mh-wday accent-orange-500" value="${val}" ${checked ? "checked" : ""} /> ${lbl}</label>`;
+                  }).join("")}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[11px] text-brand-muted">Abre às</label><input id="mh-wopen" type="time" value="${state.hours.weeklyOpen || "18:00"}" class="w-full px-3 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" /></div>
+                  <div><label class="text-[11px] text-brand-muted">Fecha às</label><input id="mh-wclose" type="time" value="${state.hours.weeklyClose || "23:59"}" class="w-full px-3 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" /></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div><label class="text-[11px] text-brand-muted">Abertura (agendamento único)</label><input id="mh-open" type="datetime-local" value="${state.hours.openAt || ""}" class="w-full px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" /></div>
+                <div><label class="text-[11px] text-brand-muted">Fechamento (agendamento único)</label><input id="mh-close" type="datetime-local" value="${state.hours.closeAt || ""}" class="w-full px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" /></div>
+              </div>
+              <input id="mh-msg" value="${state.hours.closedMessage || ""}" placeholder="Mensagem quando fechado" class="w-full px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <button onclick="mgrSaveHours()" class="w-full py-2 rounded-lg bg-brand-orange text-black font-bold text-xs">Salvar Funcionamento</button>
+            </div>
+            <div class="p-3 rounded-xl bg-brand-card border border-brand-border space-y-2">
+              <h4 class="font-bold text-xs text-brand-orange uppercase">Logomarca Oficial</h4>
+              <input type="file" accept="image/*" onchange="mgrUploadLogo(this)" class="text-xs text-brand-muted" />
+              <button onclick="mgrResetLogo()" class="px-3 py-1.5 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-muted">Restaurar Padrão</button>
+            </div>`;
+        } else if (state.mgrTab === "customers") {
+          box.innerHTML = state.customers.length ? state.customers.map(c => `
+            <div class="p-3 rounded-xl bg-brand-card border border-brand-border flex items-center justify-between gap-2">
+              <div class="text-xs">
+                <p class="font-bold text-brand-cream">${c.firstName} ${c.lastName}</p>
+                <p class="text-brand-muted">${c.street}, Nº ${c.number}${c.neighborhood ? " - " + c.neighborhood : ""} - CEP ${c.cep}</p>
+              </div>
+              <a target="_blank" rel="noopener noreferrer" href="https://wa.me/55${(c.whatsapp || "").replace(/\D/g, "")}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-black font-bold text-[11px] shrink-0">WhatsApp</a>
+            </div>`).join("") : `<p class="text-xs text-brand-muted text-center py-6">Nenhum cliente cadastrado ainda.</p>`;
+        } else if (state.mgrTab === "promos") {
+          box.innerHTML = `
+            <form onsubmit="mgrSavePromo(event)" class="p-3 rounded-xl bg-brand-card border border-brand-border grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="mp-id" type="hidden" />
+              <input id="mp-title" required placeholder="Título (ex.: Terça da Charque)" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mp-badge" placeholder="Selo (ex.: DESTAQUE, CUPOM)" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mp-subtitle" placeholder="Subtítulo / descrição da promoção" class="sm:col-span-2 px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <select id="mp-itemId" class="sm:col-span-2 px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream">
+                <option value="">Sem produto vinculado</option>
+                ${state.items.map(i => `<option value="${i.id}">${i.name} (${fmtBRL(i.price)})</option>`).join("")}
+              </select>
+              <input id="mp-img-file" type="file" accept="image/*" class="sm:col-span-2 text-xs text-brand-muted" />
+              <button type="submit" class="sm:col-span-2 py-2 rounded-lg bg-brand-orange text-black font-bold text-xs">Salvar Promoção</button>
+            </form>
+            <div class="space-y-2">${state.promos.map(p => `
+              <div class="p-2.5 rounded-xl bg-brand-card border border-brand-border flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-brand-cream truncate"><span class="px-1.5 py-0.5 rounded bg-brand-orange/20 text-brand-orange text-[10px] mr-1">${p.badge || "PROMO"}</span>${p.title}</p>
+                  <p class="text-[11px] text-brand-muted truncate">${p.subtitle || ""}</p>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button type="button" onclick="mgrEditPromo('${p.id}')" class="px-2 py-1 rounded bg-brand-bg text-[11px] border border-brand-border">Editar</button>
+                  <button type="button" onclick="mgrDelPromo('${p.id}')" class="px-2 py-1 rounded bg-red-950/60 text-red-300 text-[11px] border border-red-800/50">Excluir</button>
+                </div>
+              </div>`).join("") || `<p class="text-xs text-brand-muted text-center py-4">Nenhuma promoção cadastrada.</p>`}</div>`;
+        } else if (state.mgrTab === "categories") {
+          const sortedCats = [...state.categories].sort((a, b) => (a.order || 0) - (b.order || 0));
+          box.innerHTML = `
+            <form onsubmit="mgrSaveCategory(event)" class="p-3 rounded-xl bg-brand-card border border-brand-border grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="mc-id" type="hidden" />
+              <input id="mc-name" required placeholder="Nome da categoria" class="sm:col-span-2 px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mc-emoji" placeholder="Emoji (ex.: 🍔)" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mc-order" type="number" min="1" placeholder="Ordem" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <button type="submit" class="sm:col-span-4 py-2 rounded-lg bg-brand-orange text-black font-bold text-xs">Salvar Categoria</button>
+            </form>
+            <div class="space-y-2">${sortedCats.map(c => `
+              <div class="p-2.5 rounded-xl bg-brand-card border border-brand-border flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-brand-cream truncate">${c.emoji || ""} ${c.name} <span class="text-[10px] text-brand-muted">(Ordem: ${c.order || 0})</span></p>
+                  <p class="text-[11px] ${c.active !== false ? "text-emerald-400" : "text-red-400"}">${c.active !== false ? "Ativa" : "Oculta"}</p>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button type="button" onclick="mgrToggleCategory('${c.id}')" class="px-2 py-1 rounded bg-brand-bg text-[11px] border border-brand-border">${c.active !== false ? "Ocultar" : "Ativar"}</button>
+                  <button type="button" onclick="mgrEditCategory('${c.id}')" class="px-2 py-1 rounded bg-brand-bg text-[11px] border border-brand-border">Editar</button>
+                  <button type="button" onclick="mgrDelCategory('${c.id}')" class="px-2 py-1 rounded bg-red-950/60 text-red-300 text-[11px] border border-red-800/50">Excluir</button>
+                </div>
+              </div>`).join("") || `<p class="text-xs text-brand-muted text-center py-4">Nenhuma categoria cadastrada.</p>`}</div>`;
+        } else if (state.mgrTab === "coupons") {
+          box.innerHTML = `
+            <form onsubmit="mgrSaveCoupon(event)" class="p-3 rounded-xl bg-brand-card border border-brand-border grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="mcp-id" type="hidden" />
+              <input id="mcp-code" required placeholder="Código (ex.: ROTA10)" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs uppercase text-brand-cream" />
+              <select id="mcp-type" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream">
+                <option value="percent">Porcentagem (%)</option>
+                <option value="fixed">Valor fixo (R$)</option>
+              </select>
+              <input id="mcp-value" required type="number" step="0.01" min="0.01" placeholder="Valor (ex.: 10 ou 5.00)" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mcp-min" type="number" step="0.01" min="0" placeholder="Pedido mínimo R$ (ex.: 25)" class="px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <input id="mcp-desc" placeholder="Descrição (ex.: 10% OFF acima de R$ 25)" class="sm:col-span-2 px-3 py-2 rounded-lg bg-brand-bg border border-brand-border text-xs text-brand-cream" />
+              <button type="submit" class="sm:col-span-2 py-2 rounded-lg bg-brand-orange text-black font-bold text-xs">Salvar Cupom</button>
+            </form>
+            <div class="space-y-2">${state.coupons.map(cp => `
+              <div class="p-2.5 rounded-xl bg-brand-card border border-brand-border flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-brand-cream truncate">${cp.code} — <span class="text-brand-orange">${cp.type === "percent" ? cp.value + "% OFF" : fmtBRL(cp.value) + " OFF"}</span></p>
+                  <p class="text-[11px] text-brand-muted truncate">Mínimo: ${fmtBRL(cp.minOrder || 0)} • <span class="${cp.active !== false ? "text-emerald-400" : "text-red-400"}">${cp.active !== false ? "Ativo" : "Inativo"}</span></p>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button type="button" onclick="mgrToggleCoupon('${cp.id}')" class="px-2 py-1 rounded bg-brand-bg text-[11px] border border-brand-border">${cp.active !== false ? "Desativar" : "Ativar"}</button>
+                  <button type="button" onclick="mgrEditCoupon('${cp.id}')" class="px-2 py-1 rounded bg-brand-bg text-[11px] border border-brand-border">Editar</button>
+                  <button type="button" onclick="mgrDelCoupon('${cp.id}')" class="px-2 py-1 rounded bg-red-950/60 text-red-300 text-[11px] border border-red-800/50">Excluir</button>
+                </div>
+              </div>`).join("") || `<p class="text-xs text-brand-muted text-center py-4">Nenhum cupom cadastrado.</p>`}</div>`;
+        }
+      }
+
+      window.mgrSaveItem = function (e) {
+        e.preventDefault();
+        const save = async (imgData) => {
+          const id = document.getElementById("mi-id").value || "i_" + Date.now();
+          const old = state.items.find(x => x.id === id);
+          const item = {
+            id,
+            name: document.getElementById("mi-name").value.trim(),
+            price: parseFloat(document.getElementById("mi-price").value),
+            category: document.getElementById("mi-cat").value,
+            emoji: document.getElementById("mi-emoji").value.trim() || "🍽️",
+            desc: document.getElementById("mi-desc").value.trim(),
+            image: imgData !== null ? imgData : (old?.image || ""),
+            available: true
+          };
+          const idx = state.items.findIndex(x => x.id === id);
+          if (idx >= 0) state.items[idx] = item; else state.items.push(item);
+          state.deletedIds = state.deletedIds.filter(d => d !== id);
+          safeSave("deletedIds", state.deletedIds);
+          safeSave("items", state.items);
+          await fsSet("items", id, item);
+          renderMenu(); renderMgrTab(); toast("Item salvo!");
+        };
+        const file = document.getElementById("mi-img-file").files[0];
+        if (file) compressImage(file, save); else save(null);
+      };
+
+      window.mgrEditItem = function (id) {
+        const it = state.items.find(x => x.id === id);
+        if (!it) return;
+        document.getElementById("mi-id").value = it.id;
+        document.getElementById("mi-name").value = it.name;
+        document.getElementById("mi-price").value = it.price;
+        document.getElementById("mi-cat").value = it.category;
+        document.getElementById("mi-emoji").value = it.emoji || "";
+        document.getElementById("mi-desc").value = it.desc || "";
+      };
+
+      window.mgrDelItem = async function (id) {
+        state.items = state.items.filter(x => x.id !== id);
+        if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
+        safeSave("deletedIds", state.deletedIds);
+        safeSave("items", state.items);
+        state.cart = state.cart.filter(c => c.id !== id);
+        safeSave("cart", state.cart);
+        updateCartBadge();
+        renderMenu();
+        renderMgrTab();
+        const ok = await fsDelete("items", id);
+        toast(ok ? "Item excluído!" : "Excluído localmente (verifique regras do Firestore).");
+      };
+
+      window.mgrSaveDelivery = async function () {
+        state.delivery = {
+          fee1km: Math.max(0, parseFloat(document.getElementById("md-fee1").value) || 0),
+          fee3km: Math.max(0, parseFloat(document.getElementById("md-fee3").value) || 0),
+          feeOver3km: Math.max(0, parseFloat(document.getElementById("md-feeOver").value) || 0),
+          maxRadiusKm: Math.max(0, parseFloat(document.getElementById("md-maxRadius").value) || 0),
+          storeLat: Number(state.delivery?.storeLat ?? DEFAULT_STORE_LAT),
+          storeLng: Number(state.delivery?.storeLng ?? DEFAULT_STORE_LNG)
+        };
+        safeSave("delivery", state.delivery);
+        await fsSet("settings", "storeDelivery", state.delivery);
+        renderCart();
+        toast("Tabela de frete por km atualizada!");
+      };
+
+      window.mgrSaveHours = async function () {
+        const weeklyDays = Array.from(document.querySelectorAll(".mh-wday:checked")).map(cb => Number(cb.value));
+        state.hours = {
+          mode: document.getElementById("mh-mode").value,
+          weeklyDays,
+          weeklyOpen: document.getElementById("mh-wopen").value || "18:00",
+          weeklyClose: document.getElementById("mh-wclose").value || "23:59",
+          openAt: document.getElementById("mh-open").value,
+          closeAt: document.getElementById("mh-close").value,
+          closedMessage: document.getElementById("mh-msg").value.trim()
+        };
+        safeSave("hours", state.hours);
+        await fsSet("settings", "storeHours", state.hours);
+        renderStatus(); toast("Funcionamento atualizado!");
+      };
+
+      window.mgrUploadLogo = function (input) {
+        const f = input.files[0];
+        if (!f) return;
+        compressImage(f, async (data) => {
+          state.logoUrl = data;
+          safeSave("logoUrl", data);
+          await fsSet("settings", "storeLogo", { url: data });
+          renderLogos(); toast("Logo atualizada!");
+        });
+      };
+
+      window.mgrResetLogo = async function () {
+        state.logoUrl = "";
+        safeSave("logoUrl", "");
+        await fsSet("settings", "storeLogo", { url: "" });
+        renderLogos(); toast("Logo padrão restaurada.");
+      };
+
+      // PROMOS CRUD
+      window.mgrSavePromo = function (e) {
+        e.preventDefault();
+        const save = async (imgData) => {
+          const id = document.getElementById("mp-id").value || "p_" + Date.now();
+          const old = state.promos.find(x => x.id === id);
+          const promo = {
+            id,
+            title: document.getElementById("mp-title").value.trim(),
+            badge: document.getElementById("mp-badge").value.trim().toUpperCase() || "PROMO",
+            subtitle: document.getElementById("mp-subtitle").value.trim(),
+            itemId: document.getElementById("mp-itemId").value || "",
+            image: imgData !== null ? imgData : (old?.image || "")
+          };
+          const idx = state.promos.findIndex(x => x.id === id);
+          if (idx >= 0) state.promos[idx] = promo; else state.promos.push(promo);
+          state.deletedIds = state.deletedIds.filter(d => d !== id);
+          safeSave("deletedIds", state.deletedIds);
+          safeSave("promos", state.promos);
+          await fsSet("promos", id, promo);
+          renderPromos(); renderMgrTab(); toast("Promoção salva!");
+        };
+        const file = document.getElementById("mp-img-file").files[0];
+        if (file) compressImage(file, save); else save(null);
+      };
+      window.mgrEditPromo = function (id) {
+        const p = state.promos.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById("mp-id").value = p.id;
+        document.getElementById("mp-title").value = p.title || "";
+        document.getElementById("mp-badge").value = p.badge || "";
+        document.getElementById("mp-subtitle").value = p.subtitle || "";
+        document.getElementById("mp-itemId").value = p.itemId || "";
+      };
+      window.mgrDelPromo = async function (id) {
+        state.promos = state.promos.filter(x => x.id !== id);
+        if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
+        safeSave("deletedIds", state.deletedIds);
+        safeSave("promos", state.promos);
+        renderPromos(); renderMgrTab();
+        const ok = await fsDelete("promos", id);
+        toast(ok ? "Promoção excluída!" : "Excluída localmente.");
+      };
+
+      // CATEGORIES CRUD
+      window.mgrSaveCategory = async function (e) {
+        e.preventDefault();
+        const id = document.getElementById("mc-id").value || "cat_" + Date.now();
+        const old = state.categories.find(x => x.id === id);
+        const cat = {
+          id,
+          name: document.getElementById("mc-name").value.trim(),
+          emoji: document.getElementById("mc-emoji").value.trim() || "🍽️",
+          order: parseInt(document.getElementById("mc-order").value, 10) || (old?.order ?? state.categories.length + 1),
+          active: old ? old.active !== false : true
+        };
+        const idx = state.categories.findIndex(x => x.id === id);
+        if (idx >= 0) state.categories[idx] = cat; else state.categories.push(cat);
+        state.deletedIds = state.deletedIds.filter(d => d !== id);
+        safeSave("deletedIds", state.deletedIds);
+        safeSave("categories", state.categories);
+        await fsSet("categories", id, cat);
+        renderCategories(); renderMgrTab(); toast("Categoria salva!");
+      };
+      window.mgrEditCategory = function (id) {
+        const c = state.categories.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById("mc-id").value = c.id;
+        document.getElementById("mc-name").value = c.name || "";
+        document.getElementById("mc-emoji").value = c.emoji || "";
+        document.getElementById("mc-order").value = c.order || 1;
+      };
+      window.mgrToggleCategory = async function (id) {
+        const c = state.categories.find(x => x.id === id);
+        if (!c) return;
+        c.active = c.active === false;
+        safeSave("categories", state.categories);
+        await fsSet("categories", id, c);
+        renderCategories(); renderMenu(); renderMgrTab();
+        toast(c.active ? "Categoria ativada!" : "Categoria ocultada!");
+      };
+      window.mgrDelCategory = async function (id) {
+        state.categories = state.categories.filter(x => x.id !== id);
+        if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
+        safeSave("deletedIds", state.deletedIds);
+        safeSave("categories", state.categories);
+        if (state.activeCategory === id) state.activeCategory = "all";
+        renderCategories(); renderMenu(); renderMgrTab();
+        const ok = await fsDelete("categories", id);
+        toast(ok ? "Categoria excluída!" : "Excluída localmente.");
+      };
+
+      // COUPONS CRUD
+      window.mgrSaveCoupon = async function (e) {
+        e.preventDefault();
+        const id = document.getElementById("mcp-id").value || "c_" + Date.now();
+        const old = state.coupons.find(x => x.id === id);
+        const cp = {
+          id,
+          code: document.getElementById("mcp-code").value.trim().toUpperCase(),
+          type: document.getElementById("mcp-type").value,
+          value: Math.max(0.01, parseFloat(document.getElementById("mcp-value").value) || 0),
+          minOrder: Math.max(0, parseFloat(document.getElementById("mcp-min").value) || 0),
+          desc: document.getElementById("mcp-desc").value.trim(),
+          active: old ? old.active !== false : true
+        };
+        const idx = state.coupons.findIndex(x => x.id === id);
+        if (idx >= 0) state.coupons[idx] = cp; else state.coupons.push(cp);
+        state.deletedIds = state.deletedIds.filter(d => d !== id);
+        safeSave("deletedIds", state.deletedIds);
+        safeSave("coupons", state.coupons);
+        await fsSet("coupons", id, cp);
+        renderMgrTab(); toast("Cupom salvo!");
+      };
+      window.mgrEditCoupon = function (id) {
+        const cp = state.coupons.find(x => x.id === id);
+        if (!cp) return;
+        document.getElementById("mcp-id").value = cp.id;
+        document.getElementById("mcp-code").value = cp.code || "";
+        document.getElementById("mcp-type").value = cp.type || "percent";
+        document.getElementById("mcp-value").value = cp.value || "";
+        document.getElementById("mcp-min").value = cp.minOrder ?? 0;
+        document.getElementById("mcp-desc").value = cp.desc || "";
+      };
+      window.mgrToggleCoupon = async function (id) {
+        const cp = state.coupons.find(x => x.id === id);
+        if (!cp) return;
+        cp.active = cp.active === false;
+        safeSave("coupons", state.coupons);
+        await fsSet("coupons", id, cp);
+        renderMgrTab();
+        toast(cp.active ? "Cupom ativado!" : "Cupom desativado!");
+      };
+      window.mgrDelCoupon = async function (id) {
+        state.coupons = state.coupons.filter(x => x.id !== id);
+        if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
+        safeSave("deletedIds", state.deletedIds);
+        safeSave("coupons", state.coupons);
+        if (state.appliedCoupon && state.appliedCoupon.id === id) state.appliedCoupon = null;
+        renderCart(); renderMgrTab();
+        const ok = await fsDelete("coupons", id);
+        toast(ok ? "Cupom excluído!" : "Excluído localmente.");
+      };
+
+      async function fsSet(col, id, data) {
+        try {
+          if (fbDb && fbModDb) {
+            await fbModDb.setDoc(fbModDb.doc(fbDb, col, id), data);
+            return true;
+          }
+        } catch (e) { console.warn("fsSet error", e); }
+        return false;
+      }
+      async function fsDelete(col, id) {
+        try {
+          if (fbDb && fbModDb) {
+            await fbModDb.deleteDoc(fbModDb.doc(fbDb, col, id));
+            return true;
+          }
+        } catch (e) { console.warn("fsDelete error", e); }
+        return false;
+      }
+
+      async function initFirebase() {
+        try {
+          const appMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+          fbModAuth = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+          fbModDb = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+          const app = appMod.initializeApp(FIREBASE_CONFIG);
+          fbAuth = fbModAuth.getAuth(app);
+          fbDb = fbModDb.getFirestore(app);
+          state.fbReady = true;
+          document.getElementById("fb-status-pill").textContent = "Firebase Online";
+
+          fbModAuth.onAuthStateChanged(fbAuth, user => {
+            state.fbUser = user || null;
+            updateManagerView();
+          });
+
+          fbModDb.onSnapshot(fbModDb.collection(fbDb, "items"), snap => {
+            if (!snap.empty) {
+              const remote = snap.docs.map(d => d.data()).filter(x => !state.deletedIds.includes(x.id));
+              state.items = remote;
+              safeSave("items", state.items);
+              renderMenu();
+              if (state.fbUser && state.mgrTab === "items") renderMgrTab();
+            }
+          });
+          fbModDb.onSnapshot(fbModDb.collection(fbDb, "promos"), snap => {
+            if (!snap.empty) {
+              state.promos = snap.docs.map(d => d.data()).filter(x => !state.deletedIds.includes(x.id));
+              safeSave("promos", state.promos);
+              renderPromos();
+              if (state.fbUser && state.mgrTab === "promos") renderMgrTab();
+            }
+          });
+          fbModDb.onSnapshot(fbModDb.collection(fbDb, "categories"), snap => {
+            if (!snap.empty) {
+              state.categories = snap.docs.map(d => d.data()).filter(x => !state.deletedIds.includes(x.id));
+              safeSave("categories", state.categories);
+              renderCategories(); renderMenu();
+              if (state.fbUser && state.mgrTab === "categories") renderMgrTab();
+            }
+          });
+          fbModDb.onSnapshot(fbModDb.collection(fbDb, "coupons"), snap => {
+            if (!snap.empty) {
+              state.coupons = snap.docs.map(d => d.data()).filter(x => !state.deletedIds.includes(x.id));
+              safeSave("coupons", state.coupons);
+              if (state.fbUser && state.mgrTab === "coupons") renderMgrTab();
+            }
+          });
+          fbModDb.onSnapshot(fbModDb.collection(fbDb, "customers"), snap => {
+            if (!snap.empty) {
+              state.customers = snap.docs.map(d => d.data());
+              safeSave("customers", state.customers);
+              if (state.fbUser && state.mgrTab === "customers") renderMgrTab();
+            }
+          });
+          fbModDb.onSnapshot(fbModDb.doc(fbDb, "settings", "storeHours"), d => {
+            if (d.exists()) { state.hours = d.data(); safeSave("hours", state.hours); renderStatus(); }
+          });
+          fbModDb.onSnapshot(fbModDb.doc(fbDb, "settings", "storeDelivery"), d => {
+            if (d.exists()) { state.delivery = Object.assign({}, DEFAULT_DELIVERY, d.data()); safeSave("delivery", state.delivery); renderCart(); }
+          });
+          fbModDb.onSnapshot(fbModDb.doc(fbDb, "settings", "storeLogo"), d => {
+            if (d.exists() && d.data().url !== undefined) { state.logoUrl = d.data().url; safeSave("logoUrl", state.logoUrl); renderLogos(); }
+          });
+        } catch (e) {
+          document.getElementById("fb-status-pill").textContent = "Modo Offline";
+        }
+      }
+
+      // BOOT
+      document.getElementById("search-input").addEventListener("input", e => { state.search = e.target.value; renderMenu(); });
+      renderLogos();
+      renderStatus();
+      renderPromos();
+      startPromoAuto();
+      renderCategories();
+      renderMenu();
+      updateCartBadge();
+      updateAccountLabel();
+      setInterval(renderStatus, 30000);
+      initFirebase();
+    })();
+  </script>
+</body>
+</html>
